@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div><%product.forEach((pdt)=>{%>
+    <p><%=pdt.id%>
+        <%=product.name%>
+    <%=pdt.price%>
+<%=product.category%></p>
+   <% })%></div>
+   <a href="/add-products">add another </a>
+</body>
+</html>

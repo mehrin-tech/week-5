@@ -1,0 +1,251 @@
+=======middleware in express=========
+middleware is a function in nodejs,that runs between the req,and res.
+real world example:-
+traffic police middleware on the road:-
+Car (req) comes->police checks->decides it can go forward->finally reaches destination(res).
+
+*why use:-
+1)req process cheyyan:-app.use(express.json())->form data json data procees chyyn.
+express.json() automatically parses JSON from request body.
+
+Without this middleware, req.body would be undefined.
+const express = require('express');
+const app = express();
+
+// Middleware to parse JSON body
+app.use(express.json());
+
+app.post('/data', (req, res) => {
+    console.log(req.body); // Process the incoming request
+    res.send('Data received!');
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));
+
+
+2)authenticatn/authorisation
+authentictn->check if user logged before accesssing a route.
+function isAuthenticated(req, res, next) {
+    const loggedIn = req.headers['authorization']; // dummy check
+    if (loggedIn) {
+        next(); // allow access
+    } else {
+        res.status(401).send('You must log in first!');
+    }
+}
+
+app.get('/dashboard', isAuthenticated, (req, res) => {
+    res.send('Welcome to your dashboard!');
+});
+
+authorisation:-check if logged -in user has permisiion to access a resource.
+function isAdmin(req, res, next) {
+    const userRole = req.headers['role']; // dummy role
+    if (userRole === 'admin') {
+        next();
+    } else {
+        res.status(403).send('Access denied. Admins only!');
+    }
+}
+
+app.get('/admin', isAuthenticated, isAdmin, (req, res) => {
+    res.send('Welcome, Admin!');
+});
+
+3)logging/debugging
+logging:- log details of every req for monitoring.
+ex:-
+function logger(req,res,next){
+    console.log(`${req.method} ${req.url} at ${new Date ().toISOString()})
+    next()
+}
+app.use(logger)
+
+debugging:-helps debug incomng req or res.
+function debug(req, res, next) {
+    console.log('Headers:', req.headers);
+    console.log('Query Params:', req.query);
+    next();
+}
+
+app.use(debug);
+
+4)error handling
+
+app.get('/error',(req,res,next)=>{
+    const err-new Error('somethng wrong)
+    next(err)
+})
+
+app.use((err,req,res,next)=>{
+    console.error(err.stack)
+    res,status(500).send({error:err.message})
+})
+5)route handling:-hnadle specific  routes  using router
+
+const router=express.Router()
+
+router.use((req,res,next)=>{
+    console.log('routerlevel middlwre executed)
+    next()
+})
+
+router.get('/products',(req,res)=>{
+    res.send('list of products')
+})
+
+app.use('/api',router)//it helps orginise large apps
+//middlwre only runs for routes inside this router('/api/products')
+
+====Types of middleware=====
+
+1)built-in middleware:-these come with express by default,they handle common tasks like parsing json ,serving static files,etc.
+  *app.use(express.json()):->its automatically parse json body
+  *app.use(express.static('public'))//serve  static files from public folder like images,css,js file from a folder
+
+2)Application -level middleware:-
+app.use((req,res,next)=>{
+    console.log()
+    next()
+})
+*evry req to the app passes through this middleware
+* it can create custom function for auth,logging,err handling,etc.
+
+
+3)Third-party middleware:-from npm packages created by other developers.
+
+morgan,cors etc.
+
+=====order of middleware execution======
+app.use((req, res, next) => {
+    console.log('Middleware 1');
+    next();
+});
+
+app.use((req, res, next) => {
+    console.log('Middleware 2');
+    next();
+});
+
+app.get('/', (req, res) => {
+    console.log('Route handler');
+    res.send('Hello World');
+});
+
+
+output:- middleware 1
+             middleware 2
+            route handler
+
+
+======custom login midleware=====
+
+function logger(req, res, next) {
+    const now = new Date();
+    console.log(`[${now.toISOString()}] ${req.method} ${req.url}`);
+    next(); 
+}
+app.use(logger);
+*next():->
+8middleware calls next()->req moves to the next middleware or route handler.
+*if next() is not called,req stop here.
+
+
+
+=>express.json():- it automatically parses incoming json data from req body into req.body.
+
+app.use(express.json());
+
+app.post('/data', (req, res) => {
+    console.log(req.body); // { name: 'Mehrin' }.without express.json,req.body would be undefined.
+
+
+    res.send('JSON data received!');
+});
+
+=>express.urlencoded():-
+parses url-encoded form data in to req.body
+html
+<form action="/form" method="POST">
+  <input type="text" name="username" />
+  <input type="number" name="age" />
+  <button type="submit">Submit</button>
+</form>
+
+js// Middleware to parse URL-encoded data
+app.use(express.urlencoded({ extended: true }));
+
+app.post('/form', (req, res) => {
+    console.log(req.body); // { username: 'Mehrin', age: '22' }
+    res.send('Form data received!');
+});
+
+
+=>express.static():-serve static files like HTML,CSS,JS,images,fonts from a folder.
+// Serve static files from "public" folder
+app.use(express.static(path.join(__dirname, 'public')));
+
+folder structre:-
+project/
+|
+|-public/
+|    |-index.html
+|    |-style.CSS
+|    |-script.js
+|    |-images/
+|
+|_app.js
+
+
+=========router in express============
+* a router in express is like a mini-app that handles a group of routes.
+it allows you to organise your routes cleanly.
+
+
+why=>why do we split routes into separate files
+*cleaner code:-If all routes are inside app.js, it becomes huge and messy.
+*modular structre:-Each feature gets its own route file (users, products, auth, admin, etc.).
+*easy to maintain:-You can easily update or fix routes because they are organized.
+*team work friendly:-Multiple developers can work on different route files.
+
+====How to Create a Separate Route File Using express.Router()====
+
+user.js
+const express=require('express)
+const router=express.Router()
+
+router.get('/profile',(req,res)=>{
+    res.send('user profile page)
+})
+module .exports=router.
+//router behaves like a small express app.
+
+app.js
+const express = require('express');
+const app = express();
+
+const userRoutes = require('./users'); // importing the router
+
+app.use('/users', userRoutes); // mount router
+app.listen(3000,()=>console.log('server running))
+
+
+app.use('/users', userRoutes); // mount router=>/users:- base route
+mounting means attaching a router or middleware  to a specific URL path in your main express application.
+flow explained:-
+*user snds req->/users/profile
+*express checks app.use('/users',userRoutes)
+*the req is forwarded to users.js
+* sends back the res.
+
+Diagram:-
+Browser → /users/profile
+            ↓
+        app.js (main file)
+            ↓
+    app.use('/users', userRoutes)
+            ↓
+users.js → router.get('/profile')
+            ↓
+       Response sent
+

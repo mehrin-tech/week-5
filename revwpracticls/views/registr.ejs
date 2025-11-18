@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register Student</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 p-10">
+  <div class="max-w-md mx-auto bg-white p-8 rounded shadow">
+    <h1 class="text-2xl font-bold mb-4">Register Student</h1>
+    <form action="/registr" method="POST" class="space-y-4">
+      <input type="text" name="name" placeholder="Name" required class="w-full p-2 border rounded" />
+      <input type="number" name="age" placeholder="Age" required class="w-full p-2 border rounded" />
+      <input type="text" name="className" placeholder="Class" required class="w-full p-2 border rounded" />
+      <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Register</button>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+   
+    <div><%books.forEach((b)=>{%>
+        <%=b.id%>
+    <P><%=b.title%>
+    <%=b.author%>
+<%=b.year%>
+</P>
+    
+   <% })%></div>
+   <a href="/add-book">add other books</a>
+</body>
+</html>

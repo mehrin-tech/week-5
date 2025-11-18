@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- <div><%students.forEach((std)=>{%>
+        <p><%=std.id%></p>
+     <p><%=std.name%></p>
+    
+        <p><%=std.age%></p>
+        <p><%=std.className%></p>
+   <% })%>
+
+    </div>
+    <a href="/register">add others</a> -->
+  <table style="border-collapse: collapse; ">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>age</th>
+            <th>className</th>
+        </tr>
+    </thead>
+    <tbody>
+        <%students.forEach((std)=>{%>
+           <tr>
+            <!-- <td><%=std.id%></td> -->
+            <td><%=std.name%></td>
+             <td><%=std.age%></td>
+              <td><%=std.className%></td>
+           </tr>
+        <%})%>
+    </tbody>
+  </table>
+
+  <button><a href="/register">Add another stdnts</a></button>
+
+</body>
+</html>
